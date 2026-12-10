@@ -1,0 +1,6 @@
+name: FunLibrary
+version: '${version}'
+
+main: su.funtime.library.FunLibrary
+api-version: '26.3'
+load: POSTWORLD
