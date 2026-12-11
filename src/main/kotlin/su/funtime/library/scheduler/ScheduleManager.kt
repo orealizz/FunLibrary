@@ -1,4 +1,4 @@
-package su.funtime.libs.scheduler
+package su.funtime.library.scheduler
 
 import org.bukkit.Bukkit
 import org.bukkit.plugin.Plugin

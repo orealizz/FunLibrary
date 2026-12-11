@@ -1,4 +1,4 @@
-package su.funtime.libs.scheduler.annotations
+package su.funtime.library.scheduler.annotations
 
 @MustBeDocumented
 @Target(

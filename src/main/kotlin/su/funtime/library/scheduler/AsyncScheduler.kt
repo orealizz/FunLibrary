@@ -1,4 +1,4 @@
-package su.funtime.libs.scheduler
+package su.funtime.library.scheduler
 
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicInteger
