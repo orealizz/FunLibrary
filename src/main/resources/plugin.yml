@@ -4,3 +4,5 @@ version: '${version}'
 main: su.funtime.library.FunLibrary
 api-version: '26.3'
 load: POSTWORLD
+
+softdepend: [LuckPerms, Vault, DecentHolograms, FancyHolograms, PlaceholderAPI]
