@@ -8,4 +8,6 @@
 
 ### Сборка
 
-Нужны JDK 25 и Maven. Выполни `mvn clean package` и скопируй `target/FunLibrary-1.0-SNAPSHOT.jar` в папку `plugins`.
+Нужны JDK 25 и Maven. Выполни `mvn clean package` и скопируй `target/FunLibrary-1.0.jar` в папку `plugins`.
+
+[Скачать последнюю версию](https://github.com/orealizz/FunLibrary/releases/latest) · При смене версии в `pom.xml` GitHub Actions публикует JAR после прохождения тестов. Версии `-SNAPSHOT` пропускаются.

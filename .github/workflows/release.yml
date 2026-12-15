@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: funlibrary-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: version
+        run: |
+          version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("pom.xml").findtext("{*}version"))')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-SNAPSHOT)?$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+      - name: Publish JAR
+        if: "!endsWith(steps.version.outputs.version, '-SNAPSHOT')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          jar="target/FunLibrary-$VERSION.jar"
+          test -s "$jar"
+          unzip -p "$jar" plugin.yml | grep -Fx "version: '$VERSION'"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then exit 0; fi
+          sha256sum "$jar" | sed 's|target/||' > "$jar.sha256"
+          gh release create "v$VERSION" "$jar" "$jar.sha256" --target "$GITHUB_SHA" --title "FunLibrary $VERSION" --generate-notes
