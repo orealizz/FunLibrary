@@ -1,0 +1,57 @@
+name: Release
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: funlibrary-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Подготовка зависимостей
+        run: |
+          mkdir -p .release-deps
+          gh release download v1.0.0 --repo orealizz/FunItems --pattern 'FunItems-1.0.0.jar' --pattern 'FunItems-1.0.0.jar.sha256' --dir .release-deps
+          (cd .release-deps && sha256sum --check FunItems-1.0.0.jar.sha256)
+          gh release download v1.0.0 --repo orealizz/FunLoots --pattern 'FunLoots-1.0.0.jar' --pattern 'FunLoots-1.0.0.jar.sha256' --dir .release-deps
+          (cd .release-deps && sha256sum --check FunLoots-1.0.0.jar.sha256)
+          gh release download v1.0.0 --repo orealizz/FunEco --pattern 'FunEco-1.0.0.jar' --pattern 'FunEco-1.0.0.jar.sha256' --dir .release-deps
+          (cd .release-deps && sha256sum --check FunEco-1.0.0.jar.sha256)
+      - name: Сборка и тесты
+        run: |
+          mvn -B -ntp clean verify -DfunItemsJar="$PWD/.release-deps/FunItems-1.0.0.jar" -DfunLootsJar="$PWD/.release-deps/FunLoots-1.0.0.jar" -DfunEcoJar="$PWD/.release-deps/FunEco-1.0.0.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FunLibrary-jar
+          path: target/FunLibrary-*.jar
+          if-no-files-found: error
+      - name: Публикация релиза
+        run: |
+          version=$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("pom.xml").findtext("{*}version"))')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-SNAPSHOT)?$ ]]
+          if [[ "$version" == *-SNAPSHOT ]]; then exit 0; fi
+          jar="target/FunLibrary-$version.jar"
+          test -s "$jar"
+          unzip -p "$jar" plugin.yml | tr -d '\r' | grep -Fx "version: '$version'"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          (cd target && sha256sum "FunLibrary-$version.jar" > "FunLibrary-$version.jar.sha256")
+          gh release create "v$version" "$jar" "$jar.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FunLibrary $version" --notes "Сборка FunLibrary $version. JAR и SHA-256 приложены к релизу."
