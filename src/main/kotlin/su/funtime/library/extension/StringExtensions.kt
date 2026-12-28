@@ -16,3 +16,4 @@ fun String.parsePlaceholders(vararg values: Pair<String, Any>) = PlaceholderPars
 fun String.parsePlaceholders(player: OfflinePlayer, vararg values: Pair<String, Any>) =
     PlaceholderParser.parse(this, player, *values)
 fun String.parsePlaceholders(context: PlaceholderContext) = PlaceholderParser.parse(this, context)
+fun String.component(player: OfflinePlayer, vararg values: Pair<String, Any>) = toComponent(player, *values)

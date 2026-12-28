@@ -6,7 +6,7 @@
 
     <groupId>su.funtime</groupId>
     <artifactId>FunLibrary</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <packaging>jar</packaging>
 
     <name>FunLibrary</name>
@@ -222,3 +222,4 @@
         </dependency>
     </dependencies>
 </project>
+

@@ -56,7 +56,8 @@ object PlaceholderParser {
         if ('<' !in text && '%' !in text) return MiniMessageFormatter.deserialize(text)
         val session = Session(context)
         val input = if ('%' in text) session.prepare(text) else text
-        return MiniMessageFormatter.deserialize(input, session)
+        val theme = context.offlinePlayer?.let { su.funtime.library.text.ThemeTags.provider?.invoke(it.uniqueId) }
+        return MiniMessageFormatter.deserialize(input, if (theme == null) session else TagResolver.resolver(theme, session))
     }
 
     private class Session(private val context: PlaceholderContext) : TagResolver {
@@ -104,3 +105,4 @@ object PlaceholderParser {
         }
     }
 }
+
